@@ -20,7 +20,7 @@ pip install -r requirements.txt
 4.run the FastAPI application
 
 ```bash
-uvicorn main:app --reload
+uvicorn main:app --reload --port 8000
 ```
 
 ---

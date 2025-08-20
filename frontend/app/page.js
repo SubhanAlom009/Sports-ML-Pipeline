@@ -33,6 +33,17 @@ export default function Home() {
       if (!previewRes.ok) throw new Error("Transformation failed");
 
       const previewJson = await previewRes.json();
+
+      // Check if the response contains an error
+      if (previewJson.error) {
+        throw new Error(previewJson.error);
+      }
+
+      // Validate the response structure
+      if (!previewJson.columns || !previewJson.data) {
+        throw new Error("Invalid response format from server");
+      }
+
       setPreview(previewJson);
       setFileHash(previewJson.file_hash);
 
@@ -51,7 +62,9 @@ export default function Home() {
       setDownloadUrl(url);
     } catch (err) {
       console.error(err);
-      alert("Error processing file");
+      alert(`Error processing file: ${err.message}`);
+      setPreview(null); // Clear any partial preview data
+      setDownloadUrl(null); // Clear any partial download data
     } finally {
       setLoading(false);
     }
@@ -124,7 +137,7 @@ export default function Home() {
         </div>
 
         {/* Preview only shows after transformation is complete */}
-        {preview && !loading && (
+        {preview && preview.columns && preview.data && !loading && (
           <div className="w-full overflow-auto mt-8 border rounded-lg shadow-inner">
             <div className="bg-green-50 border-green-200 border-l-4 p-4 mb-4">
               <div className="flex">
